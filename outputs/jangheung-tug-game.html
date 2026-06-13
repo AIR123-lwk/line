@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>장흥 물축제 줄다리기 게임</title>
+  <style>
+    :root {
+      --sky: #79d8ff;
+      --river: #22a6d5;
+      --deep-river: #075d82;
+      --sand: #f8d35d;
+      --grass: #3ea75b;
+      --ink: #102631;
+      --red: #ff3b3b;
+      --blue: #257cff;
+      --panel: rgba(255, 247, 205, 0.94);
+      --shadow: 8px 8px 0 rgba(16, 38, 49, 0.32);
+      --pixel-border: #102631;
+      --retro-yellow: #ffe45c;
+      --retro-pink: #ff5db1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "나눔스퀘어라운드", "NanumSquareRound", "카페24 써라운드 에어", "Cafe24SsurroundAir", "배달의민족 주아", "BM JUA", "여기어때 잘난체", "Jalnan", "Gowun Dodum", "Arial Rounded MT Bold", "Segoe UI Rounded", "Malgun Gothic", "Apple SD Gothic Neo", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.12) 50%, transparent 50%) 0 0 / 100% 4px,
+        linear-gradient(var(--sky) 0 42%, #56c8f0 42% 100%);
+      overflow-x: hidden;
+      letter-spacing: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 18%, rgba(0, 0, 0, 0.05) 50%, transparent 82%, rgba(255, 255, 255, 0.05)),
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 4px);
+      mix-blend-mode: multiply;
+      opacity: 0.38;
+      z-index: 20;
+    }
+
+    body *,
+    button {
+      font-family: inherit;
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .game {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .intro {
+      min-height: 100vh;
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      overflow: hidden;
+      font-family: inherit;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.13) 50%, transparent 50%) 0 0 / 100% 6px,
+        radial-gradient(circle at 24% 28%, rgba(255, 255, 255, 0.34) 0 4px, transparent 5px),
+        radial-gradient(circle at 72% 18%, rgba(255, 228, 92, 0.32) 0 5px, transparent 6px),
+        radial-gradient(circle at 86% 62%, rgba(255, 93, 177, 0.24) 0 7px, transparent 8px),
+        repeating-linear-gradient(166deg, rgba(255, 255, 255, 0.16) 0 16px, transparent 16px 44px),
+        linear-gradient(180deg, #4fe0ff 0 24%, #168bd0 24% 62%, #12335f 62% 100%);
+      color: #fff;
+      text-align: center;
+    }
+
+    .intro::before {
+      content: "";
+      position: absolute;
+      inset: auto -10% -18% -10%;
+      height: 42%;
+      background:
+        radial-gradient(ellipse at 20% 18%, rgba(255, 255, 255, 0.56) 0 8%, transparent 9%),
+        radial-gradient(ellipse at 58% 42%, rgba(255, 255, 255, 0.36) 0 6%, transparent 7%),
+        radial-gradient(ellipse at 86% 24%, rgba(255, 255, 255, 0.5) 0 7%, transparent 8%),
+        repeating-linear-gradient(172deg, rgba(255, 255, 255, 0.2) 0 18px, transparent 18px 42px);
+      opacity: 0.9;
+      transform: rotate(-2deg);
+    }
+
+    .intro::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 11%;
+      width: min(620px, 76vw);
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      filter: blur(1px);
+      transform: translateX(-50%);
+    }
+
+    .intro-content {
+      width: min(760px, calc(100vw - 28px));
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+      text-shadow: 0 3px 12px rgba(0, 49, 72, 0.45);
+      position: relative;
+      z-index: 1;
+    }
+
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 8vw, 5rem);
+      line-height: 1.05;
+      font-weight: 800;
+      text-shadow: 0 4px 16px rgba(0, 49, 72, 0.42);
+      color: var(--retro-yellow);
+      -webkit-text-stroke: 2px var(--pixel-border);
+      text-shadow: 4px 4px 0 var(--retro-pink), 8px 8px 0 rgba(16, 38, 49, 0.34);
+    }
+
+    .intro-subtitle {
+      margin: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(16, 38, 49, 0.62);
+      border: 3px solid var(--retro-yellow);
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 700;
+    }
+
+    .intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      text-shadow: none;
+    }
+
+    .intro-btn {
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      background: var(--retro-yellow);
+      color: #12323d;
+      font-weight: 800;
+      border: 3px solid var(--pixel-border);
+      box-shadow: 6px 6px 0 rgba(16, 38, 49, 0.45);
+    }
+
+    .intro-btn.primary {
+      min-width: 160px;
+      background: var(--retro-pink);
+      color: #fff;
+      border: 3px solid var(--pixel-border);
+    }
+
+    .rules-box {
+      width: min(560px, 100%);
+      padding: 16px;
+      border-radius: 8px;
+      background: #fff7cd;
+      color: #12323d;
+      text-align: left;
+      text-shadow: none;
+      border: 4px solid var(--pixel-border);
+      box-shadow: var(--shadow);
+      font-weight: 700;
+    }
+
+    .rules-box h2 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .rules-box p {
+      margin: 6px 0;
+      line-height: 1.45;
+    }
+
+    .intro-rope {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 18%;
+      height: 18px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(90deg, #8c5826 0 18px, #d19a54 18px 34px);
+      box-shadow: inset 0 -4px rgba(0, 0, 0, 0.14), 0 7px 18px rgba(0, 48, 72, 0.28);
+      opacity: 0.92;
+      z-index: 1;
+    }
+
+    .splash {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border: 6px solid rgba(255, 255, 255, 0.72);
+      border-radius: 50%;
+      opacity: 0.76;
+    }
+
+    .splash.one {
+      left: 12%;
+      bottom: 26%;
+    }
+
+    .splash.two {
+      right: 14%;
+      bottom: 32%;
+      width: 88px;
+      height: 88px;
+    }
+
+    .intro-brand {
+      position: absolute;
+      left: clamp(16px, 4vw, 42px);
+      bottom: clamp(14px, 3vw, 28px);
+      z-index: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(16, 38, 49, 0.72);
+      border: 3px solid var(--retro-yellow);
+      color: #fff;
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 45, 68, 0.45);
+      letter-spacing: 0;
+    }
+
+    .sun {
+      position: absolute;
+      top: 28px;
+      right: 7vw;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #ffd45e;
+      box-shadow: 0 0 0 14px rgba(255, 212, 94, 0.22);
+      z-index: -2;
+    }
+
+    .cloud {
+      position: absolute;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      z-index: -2;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .cloud::before {
+      width: 52px;
+      height: 52px;
+      left: 18px;
+      bottom: 8px;
+    }
+
+    .cloud::after {
+      width: 42px;
+      height: 42px;
+      right: 18px;
+      bottom: 8px;
+    }
+
+    .cloud.one {
+      top: 72px;
+      left: 8vw;
+      width: 138px;
+    }
+
+    .cloud.two {
+      top: 118px;
+      right: 24vw;
+      width: 108px;
+      opacity: 0.72;
+    }
+
+    header {
+      padding: 18px clamp(14px, 4vw, 42px) 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "BM JUA", "배달의민족 주아", "Jalnan", "여기어때 잘난체", "Cafe24Ssurround", "카페24 써라운드", "Arial Rounded MT Bold", "Malgun Gothic", sans-serif;
+      font-size: clamp(1.35rem, 3vw, 2.4rem);
+      line-height: 1.2;
+      font-weight: 900;
+      color: var(--retro-yellow);
+      -webkit-text-stroke: 0.8px var(--pixel-border);
+      text-shadow:
+        2px 2px 0 var(--retro-pink),
+        4px 4px 0 rgba(16, 38, 49, 0.28);
+      letter-spacing: 1px;
+    }
+
+    .festival-badge {
+      padding: 8px 12px;
+      border-radius: 0;
+      background: var(--retro-yellow);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      border: 3px solid var(--pixel-border);
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
+
+    main {
+      width: min(1120px, calc(100vw - 24px));
+      margin: 0 auto;
+      display: grid;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 72px;
+      padding: 12px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 247, 205, 0.88)),
+        repeating-linear-gradient(180deg, rgba(34, 166, 213, 0.12) 0 3px, transparent 3px 7px),
+        linear-gradient(135deg, #fff7cd, #bdeeff);
+      border: 4px solid var(--pixel-border);
+      border-radius: 0;
+      box-shadow: var(--shadow);
+      display: grid;
+      align-content: center;
+      gap: 4px;
+    }
+
+    .stat span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #36505b;
+    }
+
+    .stat strong {
+      font-size: clamp(1.05rem, 2vw, 1.55rem);
+      line-height: 1;
+    }
+
+    .arena {
+      position: relative;
+      min-height: 430px;
+      border-radius: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 5px solid var(--pixel-border);
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.08) 50%, transparent 50%) 0 0 / 100% 8px,
+        url("assets/festival-river-bg.png") center / cover no-repeat;
+    }
+
+    .banner {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 18px;
+      border-radius: 0;
+      background: var(--retro-yellow);
+      border: 4px solid var(--pixel-border);
+      font-weight: 800;
+      color: var(--deep-river);
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    .festival-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: none;
+    }
+
+    .mountains {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      top: 82px;
+      height: 94px;
+      background:
+        linear-gradient(135deg, transparent 0 34%, #2f8a5d 34% 64%, transparent 64%) 0 0 / 240px 94px,
+        linear-gradient(45deg, transparent 0 37%, #47a971 37% 66%, transparent 66%) 84px 16px / 270px 78px;
+      opacity: 0.88;
+    }
+
+    .festival-tents {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      top: 146px;
+      height: 58px;
+      background:
+        linear-gradient(135deg, transparent 0 48%, #ff5db1 48% 52%, transparent 52%) 0 0 / 118px 48px,
+        linear-gradient(45deg, transparent 0 48%, #ffe45c 48% 52%, transparent 52%) 58px 0 / 118px 48px,
+        repeating-linear-gradient(90deg, transparent 0 60px, rgba(16, 38, 49, 0.24) 60px 64px, transparent 64px 118px);
+      border-bottom: 8px solid rgba(16, 38, 49, 0.18);
+    }
+
+    .festival-flags {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 62px;
+      height: 22px;
+      border-top: 4px solid rgba(16, 38, 49, 0.5);
+      background:
+        linear-gradient(135deg, #ff5db1 0 50%, transparent 51%) 12px 4px / 36px 18px repeat-x,
+        linear-gradient(135deg, #ffe45c 0 50%, transparent 51%) 30px 4px / 36px 18px repeat-x,
+        linear-gradient(135deg, #257cff 0 50%, transparent 51%) 48px 4px / 36px 18px repeat-x;
+    }
+
+    .river-lanes {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 200px;
+      background:
+        radial-gradient(ellipse at 18% 52%, rgba(255, 255, 255, 0.7) 0 5%, transparent 6%),
+        radial-gradient(ellipse at 55% 72%, rgba(255, 255, 255, 0.5) 0 6%, transparent 7%),
+        radial-gradient(ellipse at 82% 48%, rgba(255, 255, 255, 0.6) 0 5%, transparent 6%),
+        repeating-linear-gradient(176deg, transparent 0 18px, rgba(255, 255, 255, 0.16) 18px 28px, transparent 28px 54px);
+      opacity: 0.95;
+    }
+
+    .water {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 118px;
+      background:
+        radial-gradient(ellipse at 15% 32%, rgba(255, 255, 255, 0.7) 0 7%, transparent 8%),
+        radial-gradient(ellipse at 54% 60%, rgba(255, 255, 255, 0.55) 0 8%, transparent 9%),
+        radial-gradient(ellipse at 86% 38%, rgba(255, 255, 255, 0.62) 0 6%, transparent 7%),
+        repeating-linear-gradient(168deg, rgba(255, 255, 255, 0.22) 0 14px, transparent 14px 36px),
+        linear-gradient(180deg, var(--river), var(--deep-river));
+      z-index: 2;
+      display: none;
+    }
+
+    .rope-track {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 246px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      z-index: 6;
+    }
+
+    .team,
+    .rope-track {
+      display: none;
+    }
+
+    .tug-art {
+      position: absolute;
+      left: 50%;
+      top: 178px;
+      width: min(96%, 900px);
+      aspect-ratio: 1279 / 399;
+      transform: translateX(calc(-50% + var(--rope-x, 0px) * 0.18));
+      transition: transform 110ms ease-out;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(8px 10px 0 rgba(16, 38, 49, 0.22));
+      object-fit: contain;
+      object-position: center;
+    }
+
+    .center-line {
+      position: absolute;
+      left: 50%;
+      top: -96px;
+      width: 4px;
+      height: 194px;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      transform: translateX(-50%);
+    }
+
+    .center-line::before {
+      content: "승부선";
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #41656e;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .rope {
+      position: relative;
+      width: 100%;
+      height: 24px;
+      border-radius: 0;
+      background:
+        repeating-linear-gradient(135deg, #7f4b21 0 10px, #d29a54 10px 20px, #9b642e 20px 30px),
+        repeating-linear-gradient(45deg, rgba(255, 236, 177, 0.48) 0 8px, transparent 8px 16px);
+      box-shadow: inset 0 -5px rgba(0, 0, 0, 0.2), 5px 5px 0 rgba(16, 38, 49, 0.28);
+      transform: translateX(var(--rope-x, 0px));
+      transition: transform 110ms ease-out;
+    }
+
+    .rope::before,
+    .rope::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 0;
+      border: 8px solid #b97939;
+      transform: translateY(-50%);
+      background: transparent;
+    }
+
+    .rope::before {
+      box-shadow: 0 0 0 5px rgba(255, 228, 92, 0.5);
+    }
+
+    .rope::before {
+      left: -24px;
+    }
+
+    .rope::after {
+      right: -24px;
+    }
+
+    .rope::after {
+      box-shadow: 0 0 0 5px rgba(255, 228, 92, 0.5);
+    }
+
+    .rope-knot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 42px;
+      height: 42px;
+      border: 6px solid #7f4b21;
+      background:
+        repeating-linear-gradient(135deg, #d29a54 0 8px, #9b642e 8px 16px);
+      box-shadow: 4px 4px 0 rgba(16, 38, 49, 0.28);
+      transform: translate(calc(-50% + var(--rope-x, 0px)), -50%) rotate(45deg);
+      transition: transform 110ms ease-out;
+      z-index: 2;
+    }
+
+    .flag {
+      position: absolute;
+      left: 50%;
+      top: -58px;
+      width: 18px;
+      height: 72px;
+      transform: translateX(calc(-50% + var(--rope-x, 0px)));
+      transition: transform 110ms ease-out;
+      z-index: 3;
+    }
+
+    .flag::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 0;
+      width: 4px;
+      height: 72px;
+      background: #333;
+      border-radius: 999px;
+    }
+
+    .flag::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 3px;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      border-left: 36px solid #ff4747;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+    }
+
+    .team {
+      position: absolute;
+      top: 166px;
+      width: 35%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(42px, 1fr));
+      gap: 8px;
+      align-items: end;
+      transform: translateX(var(--team-pull, 0px));
+      transition: transform 110ms ease-out;
+      z-index: 5;
+    }
+
+    .team.left {
+      left: 5%;
+      --uniform: var(--red);
+      --team-pull: calc(var(--rope-x, 0px) * 0.35);
+    }
+
+    .team.right {
+      right: 5%;
+      --uniform: var(--blue);
+      --team-pull: calc(var(--rope-x, 0px) * 0.35);
+    }
+
+    .player {
+      height: 112px;
+      position: relative;
+      animation: brace 0.55s infinite alternate ease-in-out;
+      filter: drop-shadow(4px 5px 0 rgba(16, 38, 49, 0.22));
+    }
+
+    .arena .team,
+    .arena .rope-track {
+      display: none;
+    }
+
+    .player:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .player:nth-child(3) {
+      animation-delay: 0.24s;
+    }
+
+    @keyframes brace {
+      from { transform: translateY(0) rotate(-1deg); }
+      to { transform: translateY(4px) rotate(1deg); }
+    }
+
+    .head {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 34px;
+      height: 34px;
+      border-radius: 0;
+      background: #ffd0a7;
+      transform: translateX(-50%);
+      border: 3px solid #6a3c21;
+    }
+
+    .body {
+      position: absolute;
+      top: 36px;
+      left: 50%;
+      width: 38px;
+      height: 46px;
+      border-radius: 0;
+      background: var(--uniform);
+      transform: translateX(-50%) skewX(-7deg);
+      box-shadow: inset 0 -9px rgba(0, 0, 0, 0.12);
+    }
+
+    .arm {
+      position: absolute;
+      top: 54px;
+      left: 50%;
+      width: 68px;
+      height: 10px;
+      border-radius: 999px;
+      background: #ffd0a7;
+      transform: translateX(-50%) rotate(7deg);
+    }
+
+    .leg {
+      position: absolute;
+      top: 78px;
+      width: 12px;
+      height: 32px;
+      border-radius: 999px;
+      background: #0c5870;
+    }
+
+    .leg.a {
+      left: calc(50% - 18px);
+      transform: rotate(15deg);
+    }
+
+    .leg.b {
+      left: calc(50% + 6px);
+      transform: rotate(-18deg);
+    }
+
+    .click-zones {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .click-zone {
+      min-height: 132px;
+      border-radius: 0;
+      padding: 16px;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      text-align: center;
+      user-select: none;
+      box-shadow: var(--shadow);
+      border: 4px solid var(--pixel-border);
+      transition: transform 80ms ease, filter 120ms ease;
+    }
+
+    .click-zone:active,
+    .click-zone.is-pressed {
+      transform: translateY(4px) scale(0.995);
+      filter: brightness(1.08);
+    }
+
+    .click-zone.left {
+      background: linear-gradient(135deg, #d93243 0 50%, #ff7763 50% 100%);
+    }
+
+    .click-zone.right {
+      background: linear-gradient(135deg, #1764d1 0 50%, #45b2ff 50% 100%);
+    }
+
+    .click-zone strong {
+      font-size: clamp(1.35rem, 4vw, 2.4rem);
+      line-height: 1;
+    }
+
+    .click-zone span {
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    .controls {
+      padding: 12px clamp(14px, 4vw, 42px) 18px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .control-btn,
+    .mode-btn,
+    .difficulty-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 0;
+      background: #fff7cd;
+      color: var(--ink);
+      font-weight: 800;
+      box-shadow: 5px 5px 0 rgba(18, 50, 61, 0.28);
+      border: 3px solid var(--pixel-border);
+    }
+
+    .mode-btn.active,
+    .difficulty-btn.active,
+    .control-btn.primary {
+      background: var(--retro-pink);
+      color: #fff;
+    }
+
+    .message {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      width: min(620px, calc(100% - 24px));
+      transform: translateX(-50%);
+      padding: 14px 16px;
+      border-radius: 0;
+      background:
+        radial-gradient(circle at 12% 30%, rgba(255, 255, 255, 0.75) 0 12px, transparent 13px),
+        radial-gradient(circle at 88% 68%, rgba(255, 228, 92, 0.55) 0 16px, transparent 17px),
+        repeating-linear-gradient(180deg, rgba(34, 166, 213, 0.12) 0 3px, transparent 3px 8px),
+        linear-gradient(135deg, rgba(255, 247, 205, 0.96), rgba(189, 238, 255, 0.96));
+      border: 4px solid var(--pixel-border);
+      text-align: center;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      z-index: 8;
+    }
+
+    .message.result {
+      top: 88px;
+      bottom: auto;
+      width: min(700px, calc(100% - 24px));
+      font-size: clamp(1.25rem, 4vw, 2.25rem);
+      color: #12323d;
+      border-color: #12323d;
+      background:
+        linear-gradient(90deg, rgba(255, 93, 177, 0.18), rgba(255, 228, 92, 0.24), rgba(37, 124, 255, 0.18)),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0 4px, transparent 4px 9px),
+        linear-gradient(135deg, #fff0a8, #c9f4ff);
+    }
+
+    .message.success {
+      border-color: #27a35b;
+      color: #116132;
+    }
+
+    .play-actions,
+    .end-actions {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 8;
+    }
+
+    .play-actions {
+      top: 61%;
+      transform: translate(-50%, -50%);
+    }
+
+    .end-actions {
+      top: 188px;
+      width: min(520px, calc(100% - 24px));
+      flex-wrap: wrap;
+    }
+
+    .control-btn.primary.start-center {
+      min-width: 168px;
+      min-height: 64px;
+      font-size: 1.45rem;
+      background: rgba(255, 93, 177, 0.9);
+      color: #fff;
+      border: 4px solid var(--pixel-border);
+      backdrop-filter: blur(8px);
+    }
+
+    .control-btn.primary.start-center:hover {
+      background: rgba(255, 93, 177, 0.64);
+    }
+
+    .name-panel {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: min(520px, calc(100% - 24px));
+      transform: translate(-50%, -50%);
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      background:
+        repeating-linear-gradient(180deg, rgba(34, 166, 213, 0.12) 0 3px, transparent 3px 8px),
+        linear-gradient(135deg, #fff7cd, #c9f4ff);
+      border: 4px solid var(--pixel-border);
+      box-shadow: var(--shadow);
+      z-index: 10;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .name-panel label {
+      display: grid;
+      gap: 8px;
+    }
+
+    .name-panel input {
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 12px;
+      border: 3px solid var(--pixel-border);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .ranking-board {
+      width: min(1120px, calc(100vw - 24px));
+      margin: 0 auto 18px;
+      padding: 14px;
+      background:
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0 4px, transparent 4px 9px),
+        linear-gradient(135deg, rgba(255, 247, 205, 0.94), rgba(189, 238, 255, 0.94));
+      border: 4px solid var(--pixel-border);
+      box-shadow: var(--shadow);
+    }
+
+    .ranking-board h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+    }
+
+    .ranking-board table {
+      width: 100%;
+      border-collapse: collapse;
+      font-weight: 800;
+    }
+
+    .ranking-board th,
+    .ranking-board td {
+      padding: 9px 8px;
+      border: 2px solid rgba(16, 38, 49, 0.35);
+      text-align: center;
+    }
+
+    .ranking-board th {
+      background: rgba(255, 228, 92, 0.72);
+    }
+
+    .ranking-empty {
+      margin: 0;
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.48);
+      border: 2px dashed rgba(16, 38, 49, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .hud {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .arena {
+        min-height: 386px;
+      }
+
+      .team {
+        width: 42%;
+        grid-template-columns: repeat(2, minmax(38px, 1fr));
+      }
+
+      .team .player:nth-child(3) {
+        display: none;
+      }
+
+      .rope-track {
+        left: 11%;
+        right: 11%;
+      }
+
+      .click-zones {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="introScreen" class="intro">
+    <div class="intro-rope"></div>
+    <div class="splash one"></div>
+    <div class="splash two"></div>
+    <div class="intro-brand">장흥 sds</div>
+    <div class="intro-content">
+      <h1>물축제 수중 줄다리기</h1>
+      <p class="intro-subtitle">장흥 물축제처럼 물속에서 줄을 당겨 승부하세요.</p>
+      <div class="intro-actions">
+        <button id="rulesBtn" class="intro-btn" type="button">규칙 설명</button>
+        <button id="enterGameBtn" class="intro-btn primary" type="button">시작하기!</button>
+      </div>
+      <div id="rulesBox" class="rules-box hidden">
+        <h2>게임 규칙</h2>
+        <p>1인 모드: 제한 시간 안에 목표 클릭 수를 넘기면 다음 난이도로 갑니다.</p>
+        <p>2인 모드: 빨간팀과 파란팀이 물속에서 줄을 당기며, 더 많이 클릭한 팀이 이깁니다.</p>
+        <p>빨간팀은 클릭 또는 A 키, 파란팀은 클릭 또는 L 키를 사용합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="gameScreen" class="game hidden">
+    <div class="sun"></div>
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+
+    <header>
+      <h1>장흥 물축제 수중 줄다리기</h1>
+      <div class="festival-badge">물속에서 당겨라!</div>
+    </header>
+
+    <main>
+      <section class="hud" aria-label="게임 정보">
+        <div class="stat">
+          <span>모드</span>
+          <strong id="modeLabel">1인 도전</strong>
+        </div>
+        <div class="stat">
+          <span>시간</span>
+          <strong id="timeLabel">15.0초</strong>
+        </div>
+        <div class="stat">
+          <span>빨간팀 점수</span>
+          <strong id="leftScore">0</strong>
+        </div>
+        <div class="stat">
+          <span id="rightStatLabel">목표 클릭</span>
+          <strong id="rightScore">20</strong>
+        </div>
+      </section>
+
+      <section class="arena" aria-label="줄다리기 경기장">
+        <div class="festival-bg" aria-hidden="true">
+          <div class="festival-flags"></div>
+          <div class="mountains"></div>
+          <div class="festival-tents"></div>
+          <div class="river-lanes"></div>
+        </div>
+        <div class="banner">탐진강 수중 줄다리기 경기장</div>
+        <img class="tug-art" src="assets/tug-of-war-kids-detail.png" alt="아이들이 줄다리기하는 픽셀 그림">
+        <div class="team left" aria-hidden="true">
+          <div class="player"><div class="head"></div><div class="body"></div><div class="arm"></div><div class="leg a"></div><div class="leg b"></div></div>
+          <div class="player"><div class="head"></div><div class="body"></div><div class="arm"></div><div class="leg a"></div><div class="leg b"></div></div>
+          <div class="player"><div class="head"></div><div class="body"></div><div class="arm"></div><div class="leg a"></div><div class="leg b"></div></div>
+        </div>
+        <div class="team right" aria-hidden="true">
+          <div class="player"><div class="head"></div><div class="body"></div><div class="arm"></div><div class="leg a"></div><div class="leg b"></div></div>
+          <div class="player"><div class="head"></div><div class="body"></div><div class="arm"></div><div class="leg a"></div><div class="leg b"></div></div>
+          <div class="player"><div class="head"></div><div class="body"></div><div class="arm"></div><div class="leg a"></div><div class="leg b"></div></div>
+        </div>
+        <div class="rope-track">
+          <div class="center-line"></div>
+          <div class="flag"></div>
+          <div class="rope"></div>
+          <div class="rope-knot"></div>
+        </div>
+        <div id="message" class="message">1인 도전: 빨간팀 칸을 빠르게 클릭해서 목표를 넘기세요.</div>
+        <div id="rankingNamePanel" class="name-panel hidden">
+          <label>
+            플레이어 이름
+            <input id="playerNameInput" type="text" maxlength="12" autocomplete="off" placeholder="이름을 입력하세요">
+          </label>
+          <button id="saveNameBtn" class="control-btn primary" type="button">이 이름으로 시작 준비</button>
+        </div>
+        <div id="playActions" class="play-actions">
+          <button id="startBtn" class="control-btn primary start-center" type="button">시작</button>
+        </div>
+        <div id="endActions" class="end-actions hidden">
+          <button id="restartBtn" class="control-btn primary" type="button">다시시작</button>
+          <button id="resetBtn" class="control-btn" type="button">처음으로</button>
+        </div>
+        <div class="water"></div>
+      </section>
+
+      <section class="click-zones" aria-label="클릭 구역">
+        <button id="leftPad" class="click-zone left" type="button">
+          <strong>빨간팀</strong>
+          <span>클릭 또는 A 키</span>
+        </button>
+        <button id="rightPad" class="click-zone right" type="button">
+          <strong>파란팀</strong>
+          <span>2인 모드: 클릭 또는 L 키</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="controls" aria-label="게임 조작">
+      <button id="onePlayerBtn" class="mode-btn active" type="button">1인</button>
+      <button id="twoPlayerBtn" class="mode-btn" type="button">2인</button>
+      <button id="rankingModeBtn" class="mode-btn" type="button">랭킹 모드</button>
+      <button class="difficulty-btn active" data-level="0" type="button">쉬움</button>
+      <button class="difficulty-btn" data-level="1" type="button">보통</button>
+      <button class="difficulty-btn" data-level="2" type="button">어려움</button>
+      <button class="difficulty-btn" data-level="3" type="button">최고수 모드</button>
+    </footer>
+    <section class="ranking-board" aria-label="랭킹표">
+      <h2>랭킹표</h2>
+      <div id="rankingList"></div>
+    </section>
+  </div>
+
+  <script>
+    const difficulties = [
+      { name: "쉬움", target: 20, time: 15 },
+      { name: "보통", target: 34, time: 13 },
+      { name: "어려움", target: 48, time: 11 },
+      { name: "최고수", target: 65, time: 10 }
+    ];
+    const twoPlayerTime = 30;
+    const rankingTime = 30;
+    const rankingStorageKey = "jangheung-tug-ranking";
+
+    const state = {
+      mode: "single",
+      level: 0,
+      playerName: "",
+      running: false,
+      countingDown: false,
+      left: 0,
+      right: 0,
+      timeLeft: difficulties[0].time,
+      timerId: null,
+      countdownId: null
+    };
+
+    const root = document.documentElement;
+    const introScreen = document.querySelector("#introScreen");
+    const gameScreen = document.querySelector("#gameScreen");
+    const rulesBtn = document.querySelector("#rulesBtn");
+    const enterGameBtn = document.querySelector("#enterGameBtn");
+    const rulesBox = document.querySelector("#rulesBox");
+    const modeLabel = document.querySelector("#modeLabel");
+    const timeLabel = document.querySelector("#timeLabel");
+    const leftScore = document.querySelector("#leftScore");
+    const rightScore = document.querySelector("#rightScore");
+    const rightStatLabel = document.querySelector("#rightStatLabel");
+    const message = document.querySelector("#message");
+    const leftPad = document.querySelector("#leftPad");
+    const rightPad = document.querySelector("#rightPad");
+    const onePlayerBtn = document.querySelector("#onePlayerBtn");
+    const twoPlayerBtn = document.querySelector("#twoPlayerBtn");
+    const rankingModeBtn = document.querySelector("#rankingModeBtn");
+    const startBtn = document.querySelector("#startBtn");
+    const restartBtn = document.querySelector("#restartBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+    const playActions = document.querySelector("#playActions");
+    const endActions = document.querySelector("#endActions");
+    const rankingNamePanel = document.querySelector("#rankingNamePanel");
+    const playerNameInput = document.querySelector("#playerNameInput");
+    const saveNameBtn = document.querySelector("#saveNameBtn");
+    const rankingList = document.querySelector("#rankingList");
+    const difficultyButtons = [...document.querySelectorAll(".difficulty-btn")];
+    let rankingEntries = loadRankings();
+
+    function currentDifficulty() {
+      return difficulties[state.level];
+    }
+
+    function currentRoundTime() {
+      if (state.mode === "single") return currentDifficulty().time;
+      if (state.mode === "ranking") return rankingTime;
+      return twoPlayerTime;
+    }
+
+    function loadRankings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(rankingStorageKey) || "[]");
+        return Array.isArray(saved) ? saved.slice(0, 10) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveRankings() {
+      localStorage.setItem(rankingStorageKey, JSON.stringify(rankingEntries.slice(0, 10)));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function renderRankings() {
+      if (!rankingEntries.length) {
+        rankingList.innerHTML = '<p class="ranking-empty">아직 기록이 없습니다. 랭킹 모드에 도전해 보세요!</p>';
+        return;
+      }
+
+      const rows = rankingEntries
+        .slice(0, 10)
+        .map((entry, index) => `
+          <tr>
+            <td>${index + 1}등</td>
+            <td>${escapeHtml(entry.name)}</td>
+            <td>${entry.score}번</td>
+            <td>${escapeHtml(entry.date)}</td>
+          </tr>
+        `)
+        .join("");
+
+      rankingList.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>플레이어</th>
+              <th>30초 클릭</th>
+              <th>날짜</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function addRankingEntry() {
+      const name = state.playerName || "플레이어";
+      const date = new Date().toLocaleDateString("ko-KR", { month: "2-digit", day: "2-digit" });
+      rankingEntries.push({ name, score: state.left, date });
+      rankingEntries.sort((a, b) => b.score - a.score);
+      rankingEntries = rankingEntries.slice(0, 10);
+      saveRankings();
+      renderRankings();
+    }
+
+    const audio = {
+      ctx: null,
+      master: null,
+      musicGain: null,
+      musicTimer: null,
+      musicStep: 0
+    };
+
+    function ensureAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return null;
+
+      if (!audio.ctx) {
+        audio.ctx = new AudioContext();
+        audio.master = audio.ctx.createGain();
+        audio.master.gain.value = 0.42;
+        audio.master.connect(audio.ctx.destination);
+      }
+
+      if (audio.ctx.state === "suspended") {
+        audio.ctx.resume();
+      }
+
+      return audio.ctx;
+    }
+
+    function playTone({ frequency, duration, type = "sine", volume = 0.16, when = 0, slideTo = null }) {
+      const ctx = ensureAudio();
+      if (!ctx || !audio.master) return;
+
+      const startAt = ctx.currentTime + when;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, startAt);
+      if (slideTo) {
+        oscillator.frequency.exponentialRampToValueAtTime(slideTo, startAt + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      oscillator.connect(gain);
+      gain.connect(audio.master);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + duration + 0.03);
+    }
+
+    function playClickSound() {
+      playTone({ frequency: 620, slideTo: 420, duration: 0.06, type: "triangle", volume: 0.14 });
+      playTone({ frequency: 980, duration: 0.035, type: "sine", volume: 0.06, when: 0.015 });
+    }
+
+    function playSuccessSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+        playTone({ frequency, duration: 0.22, type: "sine", volume: 0.14, when: index * 0.09 });
+      });
+    }
+
+    function playFailSound() {
+      playTone({ frequency: 330, slideTo: 196, duration: 0.34, type: "triangle", volume: 0.13 });
+      playTone({ frequency: 220, slideTo: 146.83, duration: 0.38, type: "sine", volume: 0.09, when: 0.08 });
+    }
+
+    function playPeacefulMusicStep() {
+      const ctx = ensureAudio();
+      if (!ctx || !audio.musicGain) return;
+
+      const melody = [392, 440, 493.88, 587.33, 523.25, 493.88, 440, 392];
+      const chords = [
+        [261.63, 329.63, 392],
+        [293.66, 369.99, 440],
+        [329.63, 392, 493.88],
+        [246.94, 329.63, 392]
+      ];
+      const step = audio.musicStep % melody.length;
+      const now = ctx.currentTime;
+
+      const note = ctx.createOscillator();
+      const noteGain = ctx.createGain();
+      note.type = "sine";
+      note.frequency.setValueAtTime(melody[step], now);
+      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.exponentialRampToValueAtTime(0.055, now + 0.06);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+      note.connect(noteGain);
+      noteGain.connect(audio.musicGain);
+      note.start(now);
+      note.stop(now + 0.78);
+
+      if (step % 2 === 0) {
+        chords[(step / 2) % chords.length].forEach((frequency) => {
+          const pad = ctx.createOscillator();
+          const padGain = ctx.createGain();
+          pad.type = "sine";
+          pad.frequency.setValueAtTime(frequency, now);
+          padGain.gain.setValueAtTime(0.0001, now);
+          padGain.gain.exponentialRampToValueAtTime(0.026, now + 0.15);
+          padGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+          pad.connect(padGain);
+          padGain.connect(audio.musicGain);
+          pad.start(now);
+          pad.stop(now + 1.55);
+        });
+      }
+
+      audio.musicStep += 1;
+    }
+
+    function startPeacefulMusic() {
+      const ctx = ensureAudio();
+      if (!ctx || audio.musicTimer) return;
+
+      audio.musicGain = ctx.createGain();
+      audio.musicGain.gain.value = 0.46;
+      audio.musicGain.connect(audio.master);
+      playPeacefulMusicStep();
+      audio.musicTimer = setInterval(playPeacefulMusicStep, 700);
+    }
+
+    function setRope() {
+      const diff = state.left - state.right;
+      const target = state.mode === "single" ? currentDifficulty().target : 30;
+      const maxPull = Math.min(120, window.innerWidth * 0.13);
+      const pull = Math.max(-maxPull, Math.min(maxPull, -(diff / target) * maxPull));
+      root.style.setProperty("--rope-x", `${pull}px`);
+    }
+
+    function updateHud() {
+      const difficulty = currentDifficulty();
+      modeLabel.textContent = state.mode === "single"
+        ? `1인 ${difficulty.name}`
+        : state.mode === "ranking"
+          ? "랭킹 모드"
+          : "2인 대결";
+      timeLabel.textContent = `${Math.max(0, state.timeLeft).toFixed(1)}초`;
+      leftScore.textContent = state.left;
+      rightStatLabel.textContent = state.mode === "single"
+        ? "목표 클릭"
+        : state.mode === "ranking"
+          ? "플레이어"
+          : "파란팀 점수";
+      rightScore.textContent = state.mode === "single"
+        ? difficulty.target
+        : state.mode === "ranking"
+          ? (state.playerName || "이름 입력")
+          : state.right;
+      rightPad.disabled = state.mode !== "duo";
+      rightPad.style.opacity = state.mode !== "duo" ? "0.52" : "1";
+      setRope();
+    }
+
+    function setMessage(text) {
+      message.textContent = text;
+      message.classList.remove("result", "success");
+    }
+
+    function setResultMessage(text, type = "") {
+      message.textContent = text;
+      message.classList.add("result");
+      message.classList.toggle("success", type === "success");
+    }
+
+    function showStartButton() {
+      playActions.classList.remove("hidden");
+      endActions.classList.add("hidden");
+    }
+
+    function showEndButtons() {
+      playActions.classList.add("hidden");
+      endActions.classList.remove("hidden");
+    }
+
+    function hideActionButtons() {
+      playActions.classList.add("hidden");
+      endActions.classList.add("hidden");
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      if (state.countdownId) {
+        clearInterval(state.countdownId);
+        state.countdownId = null;
+      }
+      state.countingDown = false;
+    }
+
+    function resetRound(keepLevel = true) {
+      stopTimer();
+      state.running = false;
+      state.left = 0;
+      state.right = 0;
+      if (!keepLevel) state.level = 0;
+      state.timeLeft = currentRoundTime();
+      startBtn.textContent = "시작";
+      showStartButton();
+      rankingNamePanel.classList.toggle("hidden", state.mode !== "ranking" || Boolean(state.playerName));
+      playActions.classList.toggle("hidden", state.mode === "ranking" && !state.playerName);
+      updateDifficultyButtons();
+      updateHud();
+    }
+
+    function startGame() {
+      if (gameScreen.classList.contains("hidden")) return;
+      if (state.running || state.countingDown) return;
+      if (state.mode === "ranking" && !state.playerName) {
+        rankingNamePanel.classList.remove("hidden");
+        playActions.classList.add("hidden");
+        playerNameInput.focus();
+        setMessage("랭킹에 올릴 플레이어 이름을 먼저 입력하세요.");
+        return;
+      }
+      startPeacefulMusic();
+      resetRound(true);
+      state.countingDown = true;
+      startBtn.textContent = "준비";
+      hideActionButtons();
+      let count = 3;
+      setResultMessage(`${count}`, "success");
+      state.countdownId = setInterval(() => {
+        count -= 1;
+        if (count > 0) {
+          setResultMessage(`${count}`, "success");
+          return;
+        }
+        clearInterval(state.countdownId);
+        state.countdownId = null;
+        beginRound();
+      }, 1000);
+    }
+
+    function beginRound() {
+      state.countingDown = false;
+      state.running = true;
+      startBtn.textContent = "진행 중";
+      setMessage(state.mode === "single"
+        ? "빨간팀을 빠르게 클릭하세요. A 키도 사용할 수 있어요."
+        : state.mode === "ranking"
+          ? `${state.playerName}님, 30초 동안 최대한 많이 클릭하세요!`
+          : "빨간팀은 A 키, 파란팀은 L 키를 눌러도 됩니다.");
+
+      const startedAt = performance.now();
+      const totalMs = currentRoundTime() * 1000;
+      state.timerId = setInterval(() => {
+        const elapsed = performance.now() - startedAt;
+        state.timeLeft = Math.max(0, (totalMs - elapsed) / 1000);
+        updateHud();
+        if (state.timeLeft <= 0) finishGame();
+      }, 100);
+    }
+
+    function finishGame() {
+      stopTimer();
+      state.running = false;
+      showEndButtons();
+      let roundSuccess = false;
+
+      if (state.mode === "ranking") {
+        roundSuccess = true;
+        addRankingEntry();
+        setResultMessage(`${state.playerName}님 기록: ${state.left}번! 랭킹표에 등록됐어요.`, "success");
+      } else if (state.mode === "single") {
+        const difficulty = currentDifficulty();
+        if (state.left >= difficulty.target) {
+          roundSuccess = true;
+          if (state.level < difficulties.length - 1) {
+            state.level += 1;
+            state.timeLeft = currentRoundTime();
+            setResultMessage(`성공! 다음 난이도는 ${currentDifficulty().name}`, "success");
+          } else {
+            setResultMessage("성공! 최고수까지 클리어!", "success");
+          }
+        } else {
+          setResultMessage(`아쉬워요. ${difficulty.target - state.left}번 부족했어요.`);
+        }
+      } else if (state.left > state.right) {
+        roundSuccess = true;
+        setResultMessage(`빨간팀 승리! ${state.left} 대 ${state.right}`, "success");
+      } else if (state.right > state.left) {
+        roundSuccess = true;
+        setResultMessage(`파란팀 승리! ${state.right} 대 ${state.left}`, "success");
+      } else {
+        setResultMessage(`무승부! 둘 다 ${state.left}번`);
+      }
+
+      if (roundSuccess) {
+        playSuccessSound();
+      } else {
+        playFailSound();
+      }
+      updateDifficultyButtons();
+      updateHud();
+    }
+
+    function addClick(side) {
+      if (!state.running || state.countingDown) return;
+      if (state.mode !== "duo" && side === "right") return;
+      playClickSound();
+      if (side === "left") state.left += 1;
+      if (side === "right") state.right += 1;
+      updateHud();
+      if (state.mode === "single" && state.left >= currentDifficulty().target) {
+        finishGame();
+      }
+    }
+
+    function updateDifficultyButtons() {
+      difficultyButtons.forEach((button) => {
+        button.classList.toggle("active", Number(button.dataset.level) === state.level);
+        button.disabled = state.mode !== "single";
+        button.style.opacity = state.mode === "single" ? "1" : "0.56";
+      });
+    }
+
+    function chooseMode(mode) {
+      state.mode = mode;
+      onePlayerBtn.classList.toggle("active", mode === "single");
+      twoPlayerBtn.classList.toggle("active", mode === "duo");
+      rankingModeBtn.classList.toggle("active", mode === "ranking");
+      if (mode !== "ranking") {
+        rankingNamePanel.classList.add("hidden");
+      }
+      resetRound(true);
+      setMessage(mode === "single"
+        ? "1인 도전: 빨간팀 칸을 빠르게 클릭해서 목표를 넘기세요."
+        : mode === "ranking"
+          ? "랭킹 모드: 이름을 입력한 뒤 30초 동안 최대한 많이 클릭하세요."
+          : "2인 대결: 제한 시간 안에 더 많이 클릭한 팀이 이깁니다.");
+    }
+
+    function pressFlash(element) {
+      element.classList.add("is-pressed");
+      setTimeout(() => element.classList.remove("is-pressed"), 80);
+    }
+
+    leftPad.addEventListener("click", () => addClick("left"));
+    rightPad.addEventListener("click", () => addClick("right"));
+    rulesBtn.addEventListener("click", () => {
+      rulesBox.classList.toggle("hidden");
+    });
+    enterGameBtn.addEventListener("click", () => {
+      startPeacefulMusic();
+      introScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      resetRound(true);
+    });
+    onePlayerBtn.addEventListener("click", () => chooseMode("single"));
+    twoPlayerBtn.addEventListener("click", () => chooseMode("duo"));
+    rankingModeBtn.addEventListener("click", () => {
+      state.playerName = "";
+      playerNameInput.value = "";
+      chooseMode("ranking");
+      rankingNamePanel.classList.remove("hidden");
+      playActions.classList.add("hidden");
+      playerNameInput.focus();
+    });
+    saveNameBtn.addEventListener("click", () => {
+      const name = playerNameInput.value.trim();
+      if (!name) {
+        setMessage("랭킹에 표시할 이름을 입력하세요.");
+        playerNameInput.focus();
+        return;
+      }
+      state.playerName = name.slice(0, 12);
+      rankingNamePanel.classList.add("hidden");
+      showStartButton();
+      updateHud();
+      setMessage(`${state.playerName}님, 시작 버튼을 누르면 30초 랭킹 도전이 시작됩니다.`);
+    });
+    playerNameInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") saveNameBtn.click();
+    });
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+    resetBtn.addEventListener("click", () => {
+      state.playerName = "";
+      rankingNamePanel.classList.add("hidden");
+      resetRound(false);
+      setMessage("처음 상태로 돌아왔습니다. 모드와 난이도를 고르고 시작하세요.");
+    });
+
+    difficultyButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        state.level = Number(button.dataset.level);
+        resetRound(true);
+        setMessage(`${currentDifficulty().name} 난이도를 선택했습니다.`);
+      });
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.target === playerNameInput) return;
+      const key = event.key.toLowerCase();
+      if (key === "a") {
+        pressFlash(leftPad);
+        addClick("left");
+      }
+      if (key === "l") {
+        pressFlash(rightPad);
+        addClick("right");
+      }
+      if (event.code === "Space") {
+        event.preventDefault();
+        if (!state.running && !gameScreen.classList.contains("hidden")) startGame();
+      }
+    });
+
+    window.addEventListener("resize", setRope);
+    renderRankings();
+    updateHud();
+  </script>
+</body>
+</html>
